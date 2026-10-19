@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block meta %}
+<meta name="description" content="Track any CoinDrop withdrawal on-chain. Live confirmations, the verified amount and destination, and a one-click jump to the chain's own explorer.">
+<link rel="canonical" href="https://explorer.coindrop.cc/">
+{% endblock %}
+
+{% block title %}CoinDrop Explorer · Track your withdrawals{% endblock %}
+
+{% block content %}
+<section class="landing-hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+        <p class="eyebrow eyebrow--gold">CoinDrop Explorer</p>
+        <h1 id="hero-title" class="hero-title">Every CoinDrop withdrawal, <span class="gold">tracked on-chain.</span></h1>
+        <p class="hero-lede">
+            When you withdraw from CoinDrop on Discord, Telegram, Kick or the web wallet, your receipt link opens here.
+            You get the amount, where it went and live confirmations in one place, then a single click to the chain's own explorer for the full record.
+        </p>
+
+        <form class="panel lookup" id="track" action="/lookup" method="get">
+            <p class="label">Track a transaction</p>
+            <div class="lookup-row">
+                <select name="coin" class="input lookup-coin" aria-label="Coin" required>
+                    {% for net in networks %}
+                    <optgroup label="{{ net.name }}">
+                        {% for c in net.coins %}
+                        <option value="{{ c.slug }}"{% if c.slug == "ltc" %} selected{% endif %}>{{ c.symbol }}</option>
+                        {% endfor %}
+                    </optgroup>
+                    {% endfor %}
+                </select>
+                <input name="tx" class="input mono lookup-hash" placeholder="Paste a transaction hash" aria-label="Transaction hash"
+                       autocomplete="off" spellcheck="false" required minlength="8" maxlength="128" pattern="[A-Za-z0-9_\-]{8,128}">
+                <button type="submit" class="btn btn--primary">Track</button>
+            </div>
+            {% if lookup_error %}
+            <p class="lookup-error" role="alert">That hash doesn't look right for the coin you picked. Check it and try again.</p>
+            {% endif %}
+        </form>
+    </div>
+
+    <figure class="hero-visual" aria-label="Example of a withdrawal receipt">
+        <div class="panel tx-card tx-card--demo" data-state="confirmed">
+            <span class="demo-tag">Example</span>
+            <div class="tx-hero">
+                <div class="status-icon" aria-hidden="true">
+                    <svg class="success-check" width="56" height="56" viewBox="0 0 52 52"><circle cx="26" cy="26" r="23"/><path d="M15 27l7 7 16-16"/></svg>
+                </div>
+                <p class="eyebrow">Withdrawal confirmed</p>
+                <p class="tx-amount mono">12.5 <span>LTC</span></p>
+                <span class="coin-chip"><img src="/static/coins/ltc.png" width="18" height="18" alt=""> LTC &middot; Litecoin</span>
+            </div>
+            <div class="breakdown">
+                <div class="breakdown-row">
+                    <span class="breakdown-label">Status</span>
+                    <span class="status-value">
+                        <span class="status-pill"><span class="dot"></span>Confirmed &middot; 6 confirmations</span>
+                    </span>
+                </div>
+                <div class="breakdown-row">
+                    <span class="breakdown-label">Network fee</span>
+                    <span class="mono">0.0001 LTC</span>
+                </div>
+            </div>
+            <div class="field">
+                <p class="label">To</p>
+                <div class="address-row"><span class="address mono">ltc1q9h7…x4m2k0</span></div>
+            </div>
+            <span class="btn btn--primary btn--block" aria-hidden="true">View complete transaction</span>
+        </div>
+    </figure>
+</section>
+
+<section class="landing-section" aria-labelledby="how-title">
+    <p class="eyebrow eyebrow--gold">How it works</p>
+    <h2 id="how-title" class="section-title">From <span class="mono">/withdraw</span> to confirmed, without guessing.</h2>
+    <ol class="steps">
+        <li class="panel step">
+            <span class="step-num mono">01</span>
+            <h3>Withdraw</h3>
+            <p>Withdraw in your server, your Telegram chat or the web wallet. CoinDrop signs the transaction and broadcasts it to the network.</p>
+        </li>
+        <li class="panel step">
+            <span class="step-num mono">02</span>
+            <h3>Get your receipt</h3>
+            <p>Your withdrawal message links to a receipt page here. The link is signed, so the amount and address it shows can't be edited along the way.</p>
+        </li>
+        <li class="panel step">
+            <span class="step-num mono">03</span>
+            <h3>Watch it confirm</h3>
+            <p>The page asks the chain's public explorer, or a node when the explorer is quiet, every few seconds until your transaction settles.</p>
+        </li>
+    </ol>
+</section>
+
+<section class="landing-section" aria-labelledby="what-title">
+    <p class="eyebrow eyebrow--gold">What you see</p>
+    <h2 id="what-title" class="section-title">One receipt page for every chain.</h2>
+    <div class="features">
+        <div class="feature">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+            <h3>Verified details</h3>
+            <p>The amount, network fee and destination come straight from CoinDrop's signed link. If anyone edits the link, the page drops those details rather than show something wrong.</p>
+        </div>
+        <div class="feature">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            <h3>Live status</h3>
+            <p>Pending, confirmed with a running confirmation count, or failed. The status is read from the chain itself, not from CoinDrop's records.</p>
+        </div>
+        <div class="feature">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z"/></svg>
+            <h3>Same layout everywhere</h3>
+            <p>Bitcoin, Solana, XRP or a community coin, the receipt reads the same way. No learning a new block explorer for each network.</p>
+        </div>
+        <div class="feature">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+            <h3>Full record, one click away</h3>
+            <p>Need inputs, logs or the raw block? <em>View complete transaction</em> opens the network's own public explorer on the same hash.</p>
+        </div>
+    </div>
+</section>
+
+{% if networks %}
+<section class="landing-section" aria-labelledby="networks-title">
+    <p class="eyebrow eyebrow--gold">Supported</p>
+    <h2 id="networks-title" class="section-title">{{ coin_count }} coins across {{ networks | length }} networks.</h2>
+    <div class="networks">
+        {% for net in networks %}
+        <div class="panel network">
+            <p class="network-name">{{ net.name }}</p>
+            <ul class="network-coins">
+                {% for c in net.coins %}
+                <li class="coin-chip">
+                    {% if c.icon %}<img src="{{ c.icon }}" width="18" height="18" alt="" loading="lazy">{% else %}<span class="coin-mono">{{ c.symbol[:1] }}</span>{% endif %}
+                    {{ c.symbol }}
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<section class="landing-section" aria-labelledby="faq-title">
+    <p class="eyebrow eyebrow--gold">Questions</p>
+    <h2 id="faq-title" class="section-title">Good to know.</h2>
+    <div class="faq">
+        <details class="panel">
+            <summary>It says "Not on the explorer yet". Is my withdrawal stuck?</summary>
+            <p>Usually not. Public explorers can take a little while to index a freshly broadcast transaction. The page keeps checking and updates on its own once the network has picked it up.</p>
+        </details>
+        <details class="panel">
+            <summary>What does "Live status unavailable" mean?</summary>
+            <p>The chain's explorer and node didn't answer in time. That says nothing about your transaction. <em>View complete transaction</em> still takes you to the network's explorer to check directly.</p>
+        </details>
+        <details class="panel">
+            <summary>Can I look up a transaction that didn't come from CoinDrop?</summary>
+            <p>Yes. Any transaction on a supported network shows its live status. The amount, fee and destination only appear on links CoinDrop has signed.</p>
+        </details>
+        <details class="panel">
+            <summary>Something looks wrong with my withdrawal.</summary>
+            <p>Open a ticket in the <a class="link" href="https://discord.gg/2uBWkkQjVC" rel="noopener">CoinDrop support server</a> with your transaction hash and we'll take a look.</p>
+        </details>
+    </div>
+</section>
+
+<section class="panel landing-cta" aria-labelledby="cta-title">
+    <div>
+        <h2 id="cta-title" class="section-title">New to CoinDrop?</h2>
+        <p class="muted">Instant crypto tipping for Discord, Telegram and Kick, with one wallet across every chain above.</p>
+    </div>
+    <div class="cta-actions">
+        <a class="btn btn--primary" href="https://discord.com/oauth2/authorize?client_id=1422469144099426355&amp;permissions=2147756096&amp;integration_type=0&amp;scope=bot" rel="noopener">Add to Discord</a>
+        <a class="btn btn--outline" href="https://wallet.coindrop.cc">Open web wallet</a>
+    </div>
+</section>
+{% endblock %}

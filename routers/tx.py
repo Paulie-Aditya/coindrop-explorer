@@ -41,9 +41,40 @@ def format_units(raw, decimals: int) -> str | None:
     return text
 
 
-@router.get("/", include_in_schema=False)
-async def root():
-    return RedirectResponse("https://coindrop.cc", status_code=302)
+def _networks() -> list[dict]:
+    """Supported coins grouped by chain, for the landing page grid and lookup."""
+    by_chain: dict[str, list[dict]] = {}
+    for slug, info in chain_cache.COINS.items():
+        by_chain.setdefault(info["chain_name"], []).append(
+            {"slug": slug, "symbol": info["symbol"], "icon": icon_for(info["symbol"])}
+        )
+    return [
+        {"name": name, "coins": sorted(coins, key=lambda c: c["symbol"])}
+        for name, coins in sorted(by_chain.items(), key=lambda kv: kv[0].lower())
+    ]
+
+
+@router.get("/", response_class=HTMLResponse, include_in_schema=False)
+async def landing(request: Request):
+    networks = _networks()
+    return templates.TemplateResponse(
+        request,
+        "index.html",
+        {
+            "networks": networks,
+            "coin_count": sum(len(n["coins"]) for n in networks),
+            "lookup_error": request.query_params.get("error") == "1",
+        },
+    )
+
+
+@router.get("/lookup", include_in_schema=False)
+async def lookup(coin: str = "", tx: str = ""):
+    """Landing-page form target: /lookup?coin=ltc&tx=<hash> -> /ltc/<hash>."""
+    coin, tx = coin.strip().lower(), tx.strip()
+    if not (TX_HASH_RE.match(tx) and chain_cache.get(coin)):
+        return RedirectResponse("/?error=1#track", status_code=303)
+    return RedirectResponse(f"/{coin}/{tx}", status_code=303)
 
 
 @router.get("/api/status/{coin}/{tx_hash}")
