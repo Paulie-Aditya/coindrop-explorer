@@ -14,6 +14,7 @@ Production:
 """
 
 from fastapi import FastAPI
+from fastapi.responses import PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
 import chain_cache
@@ -21,13 +22,27 @@ import chain_status
 from routers.admin import router as admin_router
 from routers.tx import router as tx_router
 
+STATIC_MAX_AGE = 30 * 24 * 3600
+
+# Crawlers fetching every icon are expensive egress for images no one searches for.
+ROBOTS_TXT = "User-agent: *\nDisallow: /static/coins/\n"
+
+
+class CachedStaticFiles(StaticFiles):
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        if response.status_code in (200, 304):
+            response.headers["Cache-Control"] = f"public, max-age={STATIC_MAX_AGE}"
+        return response
+
+
 app = FastAPI(
     title="CoinDrop Explorer",
     docs_url=None,
     redoc_url=None,
 )
 
-app.mount("/static", StaticFiles(directory="static"), name="static")
+app.mount("/static", CachedStaticFiles(directory="static"), name="static")
 
 app.include_router(admin_router)   # GET /admin/stats
 app.include_router(tx_router)      # GET /{coin}/{tx_hash}
@@ -46,4 +61,9 @@ async def on_shutdown():
 @app.get("/health", tags=["meta"])
 async def health():
     return {"status": "ok", "coins_loaded": len(chain_cache.COINS)}
+
+
+@app.get("/robots.txt", include_in_schema=False)
+async def robots():
+    return PlainTextResponse(ROBOTS_TXT)
 
