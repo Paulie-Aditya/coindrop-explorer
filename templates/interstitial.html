@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_ads.html" import fondly_ad %}
 
 {% macro copy_btn(value) -%}
 <button type="button" class="btn btn--outline btn--sm copy-btn" data-copy="{{ value }}" aria-label="Copy">
@@ -71,7 +72,7 @@
             </div>
         </div>
 
-        <div class="ad-slot"><!-- ad network goes here --></div>
+        <div class="ad-slot">{{ fondly_ad("tx") }}</div>
 
         {% if destination_url %}
         <a class="btn btn--primary btn--block" href="{{ destination_url }}" rel="nofollow">
