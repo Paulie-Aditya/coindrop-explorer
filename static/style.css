@@ -527,61 +527,6 @@ svg {
   display: none;
 }
 
-/* House ad (templates/_ads.html) filling an .ad-slot */
-.house-ad {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  min-height: 90px;
-  padding: 0.75rem 0.9rem;
-  border: 1px solid var(--line);
-  border-radius: var(--r);
-  background: var(--panel);
-  color: var(--ink);
-  text-decoration: none;
-  transition: background 0.15s, border-color 0.15s;
-}
-.house-ad:hover {
-  background: var(--panel-hover);
-  border-color: var(--line-strong);
-}
-.house-ad:focus-visible {
-  outline: none;
-  box-shadow: var(--ring);
-}
-.house-ad__img {
-  flex: none;
-  width: 72px;
-  height: 72px;
-  border-radius: var(--r-sm);
-  object-fit: cover;
-}
-.house-ad__body {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  min-width: 0;
-}
-.house-ad__tag {
-  font-size: 0.7rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--ink-300);
-}
-.house-ad__title {
-  font-weight: 600;
-  font-size: 0.95rem;
-}
-.house-ad__copy {
-  font-size: 0.8rem;
-  color: var(--ink-200);
-}
-.house-ad__arrow {
-  flex: none;
-  margin-left: auto;
-  color: var(--gold);
-}
-
 /* ---------- landing (explorer.coindrop.cc/) ---------- */
 
 .gold {
