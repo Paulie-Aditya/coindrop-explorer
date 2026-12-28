@@ -465,6 +465,7 @@ async def _node(client, chain_id: int, tx: str, rpc_url: str | None) -> TxStatus
 # always match chains.explorer_url (e.g. Dork's API lives on dorkexplorer.com).
 PROVIDERS = {
     100003: (_esplora, "https://btcscan.org/api"),
+    100020: (_esplora, "https://mempool.space/api"),  # BTC since 2026-12-28; 100003 is its old chain
     100004: (_esplora, "https://litecoinspace.org/api"),
     100014: (_esplora, "https://bc3mempool.codefalcon.dev/api"),  # bot notes say Cloudflare-blocked from EC2
     100005: (_iquidus, "https://explorer.shibacoinshic.org"),
