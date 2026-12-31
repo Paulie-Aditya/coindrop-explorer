@@ -67,7 +67,7 @@ async def _get_json(client: httpx.AsyncClient, url: str, **kw):
 # ---------------------------------------------------------------- providers --
 
 async def _esplora(client, base: str, tx: str) -> TxStatus:
-    """mempool.space/Blockstream API (btcscan.org, litecoinspace.org, bc3mempool).
+    """mempool.space/Blockstream API (btcscan.org, mempool.space, bc3mempool).
     /tx/:id/status -> {"confirmed": bool, "block_height": n}. It answers
     {"confirmed": false} for *any* txid, so an unconfirmed answer is checked
     against /tx/:id, which 404s when the tx isn't in the mempool either."""
@@ -184,10 +184,10 @@ async def _stellar_expert(client, base: str, tx: str) -> TxStatus:
     return TxStatus("confirmed")
 
 
-async def _blockchair_doge(client, base: str, tx: str) -> TxStatus:
-    """api.blockchair.com dashboards: block_id -1 while in mempool; context.state
+async def _blockchair(client, base: str, tx: str) -> TxStatus:
+    """api.blockchair.com/<chain> dashboards: block_id -1 while in mempool; context.state
     is the tip height. Unknown tx -> data: [] (HTTP 200)."""
-    data = await _get_json(client, f"{base}/dogecoin/dashboards/transaction/{tx}")
+    data = await _get_json(client, f"{base}/dashboards/transaction/{tx}")
     rows = data.get("data")
     if not rows:
         raise _NotFound
@@ -309,6 +309,12 @@ CAS_ELECTRUM_HOSTS = [  # bot: custom_coin_helpers/cascoin_helper.py
     ("electrum2.cascoin.net", 50002),
     ("electrum3.cascoin.net", 50002),
 ]
+LTC_ELECTRUM_HOSTS = [  # bot: helper.py's LTC Electrum hosts
+    ("electrum1.cipig.net", 20063),
+    ("electrum2.cipig.net", 20063),
+    ("electrum.ltc.xurious.com", 50002),
+    ("litecoin.stackwallet.com", 20063),
+]
 # bot: litecoinii_helper.py LC2_INDEX_API. Its /lc2/transaction route has been
 # broken since 2026-09-26; this index route still returns confirmations.
 LC2_INDEX_API = "http://explorer.doge2.org/dc2-lc2/api/explorer/lc2"
@@ -410,16 +416,26 @@ async def _electrum_call(hosts, method: str, params: list):
     raise RuntimeError(f"all electrum hosts failed: {last!r}")
 
 
-async def _node_cascoin(client, base, tx: str) -> TxStatus:
+async def _electrum_tx(hosts, tx: str) -> TxStatus:
     """ElectrumX blockchain.transaction.get verbose -- daemon error -5 ("No such
     mempool or blockchain transaction") for unknown txids."""
-    body = await _electrum_call(CAS_ELECTRUM_HOSTS, "blockchain.transaction.get", [tx, True])
+    body = await _electrum_call(hosts, "blockchain.transaction.get", [tx, True])
     if body.get("error"):
         if "No such" in str(body["error"]):
             raise _NotFound
         raise RuntimeError(body["error"])
     confs = int((body.get("result") or {}).get("confirmations") or 0)
-    return TxStatus("confirmed" if confs > 0 else "pending", confs, source="electrum1.cascoin.net")
+    return TxStatus("confirmed" if confs > 0 else "pending", confs, source=hosts[0][0])
+
+
+async def _node_cascoin(client, base, tx: str) -> TxStatus:
+    return await _electrum_tx(CAS_ELECTRUM_HOSTS, tx)
+
+
+async def _node_litecoin(client, base, tx: str) -> TxStatus:
+    """Electrum, not litecoinspace.org: that explorer stopped at block 3238819
+    on 2026-12-30 but kept answering, so every newer tx looked like a 404."""
+    return await _electrum_tx(LTC_ELECTRUM_HOSTS, tx)
 
 
 async def _node_lc2(client, base: str, tx: str) -> TxStatus:
@@ -435,6 +451,10 @@ async def _node_lc2(client, base: str, tx: str) -> TxStatus:
 
 async def _node(client, chain_id: int, tx: str, rpc_url: str | None) -> TxStatus | None:
     """Node lookup for chains that have one; None if this chain has no node path."""
+    if chain_id == 100004:  # already asked Electrum; Blockchair is the second opinion
+        st = await _blockchair(client, "https://api.blockchair.com/litecoin", tx)
+        st.source = "api.blockchair.com"
+        return st
     if chain_id in EVM_CHAINS:
         fn = _node_evm
     elif chain_id == 100002:
@@ -466,7 +486,7 @@ async def _node(client, chain_id: int, tx: str, rpc_url: str | None) -> TxStatus
 PROVIDERS = {
     100003: (_esplora, "https://btcscan.org/api"),
     100020: (_esplora, "https://mempool.space/api"),  # BTC since 2026-12-28; 100003 is its old chain
-    100004: (_esplora, "https://litecoinspace.org/api"),
+    100004: (_node_litecoin, None),
     100014: (_esplora, "https://bc3mempool.codefalcon.dev/api"),  # bot notes say Cloudflare-blocked from EC2
     100005: (_iquidus, "https://explorer.shibacoinshic.org"),
     100007: (_iquidus, "https://explorer.smartiecoin.com"),
@@ -476,7 +496,7 @@ PROVIDERS = {
     100006: (_dork, "https://dorkexplorer.com"),
     100008: (_xrpscan, "https://api.xrpscan.com"),
     100018: (_stellar_expert, "https://api.stellar.expert"),
-    100015: (_blockchair_doge, "https://api.blockchair.com"),
+    100015: (_blockchair, "https://api.blockchair.com/dogecoin"),
     100011: (_tronscan, "https://apilist.tronscanapi.com"),
     100009: (_hyperion_wax, "https://wax.eosusa.io"),
     100002: (_solscan, "https://pro-api.solscan.io"),
