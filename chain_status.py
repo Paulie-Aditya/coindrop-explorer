@@ -303,6 +303,7 @@ NODE_RPC = {
     100000: ["https://sui-rpc.publicnode.com", "https://fullnode.mainnet.sui.io"],
     100001: ["https://kaliumapi.appditto.com/api"],  # bot: helper.py banano_rpc
     100002: ["https://solana-rpc.publicnode.com", "https://api.mainnet-beta.solana.com"],
+    100023: ["https://rpc.nano.to", "https://nanoslo.0x.no/proxy"],  # Nano
 }
 CAS_ELECTRUM_HOSTS = [  # bot: custom_coin_helpers/cascoin_helper.py
     ("electrum1.cascoin.net", 50002),
@@ -461,7 +462,7 @@ async def _node(client, chain_id: int, tx: str, rpc_url: str | None) -> TxStatus
         fn = _node_solana
     elif chain_id == 100000:
         fn = _node_sui
-    elif chain_id == 100001:
+    elif chain_id in (100001, 100023):  # Banano is a fork of Nano
         fn = _node_banano
     else:
         return None
@@ -497,6 +498,7 @@ PROVIDERS = {
     100008: (_xrpscan, "https://api.xrpscan.com"),
     100018: (_stellar_expert, "https://api.stellar.expert"),
     100015: (_blockchair, "https://api.blockchair.com/dogecoin"),
+    100021: (_blockchair, "https://api.blockchair.com/dogecoin"),  # DOGE since 2026-12-30; 100015 is its old chain
     100011: (_tronscan, "https://apilist.tronscanapi.com"),
     100009: (_hyperion_wax, "https://wax.eosusa.io"),
     100002: (_solscan, "https://pro-api.solscan.io"),
