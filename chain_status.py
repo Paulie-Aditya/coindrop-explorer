@@ -197,6 +197,15 @@ async def _blockchair(client, base: str, tx: str) -> TxStatus:
     return TxStatus("confirmed", max(1, data["context"]["state"] - block + 1))
 
 
+async def _tonapi(client, base: str, tx: str) -> TxStatus:
+    """tonapi.io /v2/traces/:id takes a transaction's hash (deposits) or its external message's (our
+    withdrawals). It only has what's in a block, and blocks are final, so there's no count.
+    Unknown ids are a 404 (checked 2027-01-02)."""
+    data = await _get_json(client, f"{base}/v2/traces/{tx}")
+    first = data["transaction"]
+    return TxStatus("confirmed" if first["success"] and not first.get("aborted") else "failed")
+
+
 async def _tronscan(client, base: str, tx: str) -> TxStatus:
     """apilist.tronscanapi.com/api/transaction-info with TRONSCAN_API_KEY (keyless
     is capped at 3 rps and was throttled in testing). Without a key, Tron goes
@@ -499,6 +508,8 @@ PROVIDERS = {
     100018: (_stellar_expert, "https://api.stellar.expert"),
     100015: (_blockchair, "https://api.blockchair.com/dogecoin"),
     100021: (_blockchair, "https://api.blockchair.com/dogecoin"),  # DOGE since 2026-12-30; 100015 is its old chain
+    100024: (_blockchair, "https://api.blockchair.com/bitcoin-cash"),
+    100025: (_tonapi, "https://tonapi.io"),
     100011: (_tronscan, "https://apilist.tronscanapi.com"),
     100009: (_hyperion_wax, "https://wax.eosusa.io"),
     100002: (_solscan, "https://pro-api.solscan.io"),
