@@ -19,6 +19,7 @@ COIN_ICONS = {
     "SOL": "sol.png",
     "TRX": "trx.png",
     "DOGE": "doge.png",
+    "XNO": "xno.png",
     "XLM": "xlm.jpg",
     "LTC": "ltc.png",
     "AVAX": "avax.png",
