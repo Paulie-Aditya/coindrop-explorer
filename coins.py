@@ -16,10 +16,17 @@ COIN_ICONS = {
     # same underlying asset, bridged to another chain -- same icon
     "POLUSDC": "usdc.png",
     "SOLUSDC": "usdc.png",
+    "BASEUSDC": "usdc.png",
+    "BNBUSDC": "usdc.png",
+    "BNBUSDT": "usdt.png",
+    "POLUSDT": "usdt.png",
+    "TRXUSDT": "usdt.png",
     "SOL": "sol.png",
     "TRX": "trx.png",
     "DOGE": "doge.png",
     "XNO": "xno.png",
+    # The Android app loads a coin newer than itself from /static/coins/<symbol>.png, and keeps the first copy it gets:
+    # from here on, add icons as PNG at 144 x 144, named after the symbol, before the coin goes live.
     "BCH": "bch.png",
     "GRAM": "gram.png",
     "XLM": "xlm.jpg",

@@ -1,7 +1,7 @@
 """
 Resize coin icons in place to at most MAX_SIZE px, keeping each file's name and
-format so coins.py doesn't change. They display at 18x18 (48 covers 2-3x
-screens); icons copied from coindrop-web are far bigger, so run this on new ones.
+format so coins.py doesn't change. They display at 18x18 here, but the
+Android app shows new coins' icons at up to 48, so 144 covers 3x screens; icons copied from coindrop-web are far bigger, so run this on new ones.
 
 Usage (Pillow is only needed here, so it's not in requirements.txt):
     python3 scripts/shrink_icons.py static/coins/foo.png static/coins/bar.webp
@@ -15,7 +15,7 @@ from pathlib import Path
 
 from PIL import Image
 
-MAX_SIZE = 48
+MAX_SIZE = 144
 
 
 def shrink(path: Path) -> tuple[int, int]:
